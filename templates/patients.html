@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Patients - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+    <h2>Patients Management</h2>
+    <a href="#add-patient" class="btn">+ Add Patient</a>
+</div>
+
+<div class="search-bar">
+    <input type="text" id="search-input" placeholder="Search patients by name or email">
+    <button onclick="filterPatients()">Search</button>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Patient List</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Blood Group</th>
+                    <th>Allergies</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for patient in patients %}
+                <tr>
+                    <td>{{ patient.get_full_name|default:patient.username }}</td>
+                    <td>{{ patient.email }}</td>
+                    <td>{{ patient.profile.phone|default:"N/A" }}</td>
+                    <td>{% if patient.patient_profile %}{{ patient.patient_profile.blood_group|default:"N/A" }}{% else %}N/A{% endif %}</td>
+                    <td>{% if patient.patient_profile %}{{ patient.patient_profile.allergies|default:"None" }}{% else %}N/A{% endif %}</td>
+                    <td>
+                        <div class="action-links">
+                            <a href="#" class="view-link">View</a>
+                            <a href="#" class="edit-link">Edit</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem;">No patients found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" id="add-patient" style="margin-top: 3rem;">
+    <div class="card-header">
+        <h3>Add New Patient</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="">
+            {% csrf_token %}
+            <div class="grid">
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" name="first_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" name="last_name" required>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" name="phone">
+                </div>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label for="blood_group">Blood Group</label>
+                    <select id="blood_group" name="blood_group">
+                        <option value="">-- Select --</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="allergies">Allergies</label>
+                    <input type="text" id="allergies" name="allergies" placeholder="Enter allergies if any">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success">Add Patient</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function filterPatients() {
+        const input = document.getElementById('search-input').value.toLowerCase();
+        const table = document.querySelector('table tbody');
+        const rows = table.getElementsByTagName('tr');
+        
+        for (let row of rows) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(input) ? '' : 'none';
+        }
+    }
+    
+    document.getElementById('search-input').addEventListener('keyup', filterPatients);
+</script>
+{% endblock %}

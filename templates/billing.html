@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Billing - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+    <h2>Billing Management</h2>
+    <a href="#add-invoice" class="btn btn-danger">+ Create Invoice</a>
+</div>
+
+<div class="search-bar">
+    <input type="text" id="search-input" placeholder="Search invoices by patient or invoice number">
+    <button onclick="filterInvoices()">Search</button>
+</div>
+
+<div class="grid">
+    <div class="stat-card" style="border-left-color: #28a745;">
+        <div class="stat-number">₹{{ total_revenue|floatformat:2 }}</div>
+        <div class="stat-label">Total Revenue</div>
+    </div>
+    <div class="stat-card" style="border-left-color: #ffc107;">
+        <div class="stat-number">{{ pending_invoices }}</div>
+        <div class="stat-label">Pending Invoices</div>
+    </div>
+    <div class="stat-card" style="border-left-color: #17a2b8;">
+        <div class="stat-number">₹{{ average_bill|floatformat:2 }}</div>
+        <div class="stat-label">Average Bill</div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <div class="card-header">
+        <h3>Invoice List</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Patient</th>
+                    <th>Amount</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td>{{ invoice.invoice_number }}</td>
+                    <td>{{ invoice.patient.get_full_name|default:invoice.patient.username }}</td>
+                    <td>{% if invoice.total_amount %}₹{{ invoice.total_amount|floatformat:2 }}{% else %}₹0.00{% endif %}</td>
+                    <td>{{ invoice.issue_date|date:"M d, Y" }}</td>
+                    <td>{{ invoice.due_date|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="status-badge" style="padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 500;
+                            {% if invoice.payment_status == 'paid' %}background-color: #28a745; color: white;
+                            {% elif invoice.payment_status == 'overdue' %}background-color: #dc3545; color: white;
+                            {% else %}background-color: #ffc107; color: #333;{% endif %}">
+                            {{ invoice.get_payment_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-links">
+                            <a href="#" class="view-link">View</a>
+                            <a href="#" class="edit-link">Edit</a>
+                            <a href="#" class="delete-link">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 2rem;">No invoices found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" id="add-invoice" style="margin-top: 3rem;">
+    <div class="card-header">
+        <h3>Create New Invoice</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="">
+            {% csrf_token %}
+            <div class="grid">
+                <div class="form-group">
+                    <label for="patient">Patient</label>
+                    <select id="patient" name="patient" required>
+                        <option value="">-- Select Patient --</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">{{ patient.get_full_name|default:patient.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label for="due_date">Due Date</label>
+                    <input type="date" id="due_date" name="due_date" required>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label for="total_amount">Total Amount</label>
+                    <input type="number" id="total_amount" name="total_amount" placeholder="0.00" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="payment_status">Payment Status</label>
+                    <select id="payment_status" name="payment_status" required>
+                        <option value="pending">Pending</option>
+                        <option value="paid">Paid</option>
+                        <option value="partially-paid">Partially Paid</option>
+                        <option value="overdue">Overdue</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="description">Invoice Description</label>
+                <textarea id="description" name="description" placeholder="Enter services/items provided"></textarea>
+            </div>
+            <button type="submit" class="btn btn-danger">Create Invoice</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function filterInvoices() {
+        const input = document.getElementById('search-input').value.toLowerCase();
+        const table = document.querySelector('table tbody');
+        const rows = table.getElementsByTagName('tr');
+        
+        for (let row of rows) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(input) ? '' : 'none';
+        }
+    }
+    
+    document.getElementById('search-input').addEventListener('keyup', filterInvoices);
+</script>
+{% endblock %}

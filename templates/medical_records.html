@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Medical Records - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+    <h2>Medical Records</h2>
+    <a href="#add-record" class="btn">+ Add Record</a>
+</div>
+
+<div class="search-bar">
+    <input type="text" id="search-input" placeholder="Search records by patient or record type">
+    <button onclick="filterRecords()">Search</button>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Patient Medical Records</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Record Type</th>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td>{{ record.patient_name }}</td>
+                    <td>{{ record.record_type }}</td>
+                    <td>{{ record.date|date:"M d, Y" }}</td>
+                    <td>{{ record.doctor_name }}</td>
+                    <td>{{ record.diagnosis|truncatewords:5 }}</td>
+                    <td>
+                        <div class="action-links">
+                            <a href="#" class="view-link">View</a>
+                            <a href="#" class="edit-link">Edit</a>
+                            <a href="#" class="delete-link">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem;">No medical records found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" id="add-record" style="margin-top: 3rem;">
+    <div class="card-header">
+        <h3>Add New Medical Record</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="">
+            {% csrf_token %}
+            <div class="grid">
+                <div class="form-group">
+                    <label for="patient">Patient</label>
+                    <select id="patient" name="patient" required>
+                        <option value="">-- Select Patient --</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">{{ patient.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="doctor">Doctor</label>
+                    <select id="doctor" name="doctor" required>
+                        <option value="">-- Select Doctor --</option>
+                        {% for doctor in doctors %}
+                        <option value="{{ doctor.id }}">{{ doctor.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="form-group">
+                    <label for="date">Date of Record</label>
+                    <input type="date" id="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label for="record_type">Record Type</label>
+                    <select id="record_type" name="record_type" required>
+                        <option value="">-- Select Type --</option>
+                        <option value="Lab Report">Lab Report</option>
+                        <option value="X-Ray">X-Ray</option>
+                        <option value="MRI Scan">MRI Scan</option>
+                        <option value="CT Scan">CT Scan</option>
+                        <option value="Blood Test">Blood Test</option>
+                        <option value="Consultation Notes">Consultation Notes</option>
+                        <option value="Prescription">Prescription</option>
+                        <option value="Discharge Summary">Discharge Summary</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="diagnosis">Diagnosis</label>
+                <input type="text" id="diagnosis" name="diagnosis" placeholder="Enter diagnosis" required>
+            </div>
+            <div class="form-group">
+                <label for="treatment">Treatment/Findings</label>
+                <textarea id="treatment" name="treatment" placeholder="Enter treatment or findings details" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="notes">Notes</label>
+                <textarea id="notes" name="notes" placeholder="Enter additional notes"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success">Save Record</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function filterRecords() {
+        const input = document.getElementById('search-input').value.toLowerCase();
+        const table = document.querySelector('table tbody');
+        const rows = table.getElementsByTagName('tr');
+        
+        for (let row of rows) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(input) ? '' : 'none';
+        }
+    }
+    
+    document.getElementById('search-input').addEventListener('keyup', filterRecords);
+</script>
+{% endblock %}

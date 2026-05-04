@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hospital Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🏥 Hospital Management System</div>
+            <ul>
+                {% if user.is_authenticated %}
+                    {% if user.profile.role == 'admin' %}
+                        <li><a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">Dashboard</a></li>
+                        <li><a href="{% url 'patients' %}" class="{% if request.resolver_match.url_name == 'patients' %}active{% endif %}">Patients</a></li>
+                        <li><a href="{% url 'doctors' %}" class="{% if request.resolver_match.url_name == 'doctors' %}active{% endif %}">Doctors</a></li>
+                        <li><a href="{% url 'appointments' %}" class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">Appointments</a></li>
+                        <li><a href="{% url 'billing' %}" class="{% if request.resolver_match.url_name == 'billing' %}active{% endif %}">Billing</a></li>
+                    {% elif user.profile.role == 'doctor' %}
+                        <li><a href="{% url 'doctor_dashboard' %}" class="{% if request.resolver_match.url_name == 'doctor_dashboard' %}active{% endif %}">Dashboard</a></li>
+                        <li><a href="{% url 'appointments' %}" class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">Appointments</a></li>
+                        <li><a href="{% url 'medical_records' %}" class="{% if request.resolver_match.url_name == 'medical_records' %}active{% endif %}">Medical Records</a></li>
+                    {% elif user.profile.role == 'patient' %}
+                        <li><a href="{% url 'patient_dashboard' %}" class="{% if request.resolver_match.url_name == 'patient_dashboard' %}active{% endif %}">Dashboard</a></li>
+                        <li><a href="{% url 'appointments' %}" class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">Appointments</a></li>
+                        <li><a href="{% url 'medical_records' %}" class="{% if request.resolver_match.url_name == 'medical_records' %}active{% endif %}">Medical Records</a></li>
+                        <li><a href="{% url 'billing' %}" class="{% if request.resolver_match.url_name == 'billing' %}active{% endif %}">Billing</a></li>
+                    {% elif user.profile.role == 'receptionist' %}
+                        <li><a href="{% url 'receptionist_dashboard' %}" class="{% if request.resolver_match.url_name == 'receptionist_dashboard' %}active{% endif %}">Dashboard</a></li>
+                        <li><a href="{% url 'appointments' %}" class="{% if request.resolver_match.url_name == 'appointments' %}active{% endif %}">Appointments</a></li>
+                        <li><a href="{% url 'patients' %}" class="{% if request.resolver_match.url_name == 'patients' %}active{% endif %}">Patients</a></li>
+                        <li><a href="{% url 'billing' %}" class="{% if request.resolver_match.url_name == 'billing' %}active{% endif %}">Billing</a></li>
+                    {% endif %}
+                    <li style="border-left: 1px solid rgba(255,255,255,0.2); padding-left: 2rem;">
+                        <span style="margin-right: 1rem;">👤 {{ user.first_name|default:user.username }}</span>
+                        <a href="{% url 'logout' %}" style="background-color: rgba(255,255,255,0.2); padding: 0.5rem 1rem; border-radius: 4px;">Logout</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Hospital Management System. All rights reserved.</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

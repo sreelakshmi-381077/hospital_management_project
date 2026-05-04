@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>👨‍💼 Admin Dashboard</h1>
+    <p>System overview and administration controls</p>
+</div>
+
+<div class="grid">
+    <a href="{% url 'patients' %}" class="stat-card patients" style="text-decoration: none; color: inherit; display: block; cursor: pointer; transition: all 0.3s ease;">
+        <div class="stat-number">{{ patients_count|default:0 }}</div>
+        <div class="stat-label">Total Patients</div>
+    </a>
+    <a href="{% url 'doctors' %}" class="stat-card doctors" style="text-decoration: none; color: inherit; display: block; cursor: pointer; transition: all 0.3s ease;">
+        <div class="stat-number">{{ doctors_count|default:0 }}</div>
+        <div class="stat-label">Total Doctors</div>
+    </a>
+    <a href="{% url 'appointments' %}" class="stat-card appointments" style="text-decoration: none; color: inherit; display: block; cursor: pointer; transition: all 0.3s ease;">
+        <div class="stat-number">{{ appointments_count|default:0 }}</div>
+        <div class="stat-label">Appointments</div>
+    </a>
+    <a href="{% url 'billing' %}" class="stat-card billing" style="text-decoration: none; color: inherit; display: block; cursor: pointer; transition: all 0.3s ease;">
+        <div class="stat-number">₹{{ total_billing|floatformat:2 }}</div>
+        <div class="stat-label">Total Revenue</div>
+    </a>
+</div>
+
+<div class="grid-2" style="margin-top: 3rem;">
+    <div class="card">
+        <div class="card-header">
+            <h3>User Management</h3>
+        </div>
+        <div class="card-body">
+            <p>Manage system users and their permissions</p>
+            <div class="btn-group">
+                <a href="/admin/auth/user/" class="btn btn-secondary" target="_blank">View Users</a>
+                <a href="/admin/auth/group/" class="btn btn-secondary" target="_blank">Manage Groups</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>System Settings</h3>
+        </div>
+        <div class="card-body">
+            <p>Configure system parameters and preferences</p>
+            <div class="btn-group">
+                <a href="/admin/" class="btn btn-secondary" target="_blank">Django Admin</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Data Management</h3>
+        </div>
+        <div class="card-body">
+            <p>View and manage all system data</p>
+            <div class="btn-group">
+                <a href="{% url 'patients' %}" class="btn btn-info" style="background-color: #17a2b8;">Patients</a>
+                <a href="{% url 'doctors' %}" class="btn btn-info" style="background-color: #17a2b8;">Doctors</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Reports</h3>
+        </div>
+        <div class="card-body">
+            <p>Generate and view system reports</p>
+            <div class="btn-group">
+                <a href="#" class="btn btn-info" style="background-color: #17a2b8;">View Reports</a>
+                <a href="#" class="btn btn-info" style="background-color: #17a2b8;">Export Data</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 3rem;">
+    <div class="card-header">
+        <h3>Recent Activity</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>User</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>System initialized</td>
+                    <td>System</td>
+                    <td>Today</td>
+                    <td><span style="background-color: #28a745; color: white; padding: 0.25rem 0.75rem; border-radius: 20px;">Active</span></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #999;">No additional activity</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem; background-color: #f9f9f9;">
+    <div class="card-header">
+        <h3>Quick Actions</h3>
+    </div>
+    <div class="card-body">
+        <div class="btn-group" style="justify-content: flex-start;">
+            <a href="{% url 'patients' %}" class="btn">Manage Patients</a>
+            <a href="{% url 'doctors' %}" class="btn btn-success">Manage Doctors</a>
+            <a href="{% url 'appointments' %}" class="btn btn-secondary">View Appointments</a>
+            <a href="{% url 'billing' %}" class="btn btn-danger">Billing</a>
+            <a href="/admin/" class="btn btn-secondary" target="_blank">Django Admin</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
